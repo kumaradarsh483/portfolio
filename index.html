@@ -10,20 +10,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Quicksand:wght@600;700;800&display=swap');
 
         :root {
-            --bg-pure: #ffffff; /* Guaranteed Pure White */
-            --text-dark: #334155; /* Soft Slate Gray for high readability */
-            --text-muted: #94a3b8;
-            --cute-peach: #ffb5a7;
-            --cute-mint: #9bf6ff;
-            --cute-blue: #a0c4ff;
+            --bg-pure: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --candy-pink: #ff9a9e;
+            --candy-blue: #a2d2ff;
+            --candy-yellow: #fcf6bd;
+            --candy-mint: #b9fbc0;
+            --glass-bg: rgba(255, 255, 255, 0.5);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
         
-        /* Force light mode background */
         body {
             background-color: var(--bg-pure) !important;
             color: var(--text-dark);
@@ -32,17 +33,22 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Playful Bubble Cursor */
+        /* Cute Bubble Cursor */
         #cursor-dot {
-            position: fixed; top: 0; left: 0; width: 16px; height: 16px;
-            background: var(--cute-peach); border-radius: 50%; pointer-events: none;
+            position: fixed; top: 0; left: 0; width: 15px; height: 15px;
+            background: var(--candy-pink); border-radius: 50%; pointer-events: none;
             transform: translate(-50%, -50%); z-index: 10000;
-            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 154, 158, 0.5);
+            transition: background 0.2s, width 0.2s, height 0.2s;
         }
-        body.hovering #cursor-dot { 
-            transform: translate(-50%, -50%) scale(4); 
-            background: rgba(160, 196, 255, 0.4); /* Soft blue bubble */
+        #cursor-ring {
+            position: fixed; top: 0; left: 0; width: 40px; height: 40px;
+            border: 2px solid var(--candy-blue); border-radius: 50%; pointer-events: none;
+            transform: translate(-50%, -50%); z-index: 9999;
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
         }
+        body.hovering #cursor-dot { width: 0; height: 0; }
+        body.hovering #cursor-ring { width: 60px; height: 60px; background: rgba(162, 210, 255, 0.2); border-width: 3px; }
 
         /* 3D Canvas */
         #webgl-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
@@ -51,59 +57,61 @@
         main { position: relative; z-index: 1; }
         section { min-height: 100vh; padding: 12vh 10vw; display: flex; flex-direction: column; justify-content: center; }
 
-        /* Typography - Ultra Clean & Friendly */
-        h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -1px; color: #0f172a; }
-        h1 { font-size: clamp(3.5rem, 8vw, 6.5rem); line-height: 1.05; margin-bottom: 20px; }
-        h1 span { color: #ff99a8; } /* Peach accent */
+        /* Typography */
+        h1, h2, h3 { font-family: 'Quicksand', sans-serif; font-weight: 800; color: var(--text-dark); }
+        h1 { font-size: clamp(3.5rem, 8vw, 6.5rem); line-height: 1.1; margin-bottom: 20px; letter-spacing: -2px; }
+        h1 span { color: var(--candy-pink); }
         h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 30px; }
-        p { font-size: 1.2rem; line-height: 1.6; color: var(--text-dark); margin-bottom: 20px; max-width: 550px; font-weight: 600; }
+        p { font-size: 1.15rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 20px; max-width: 600px; font-weight: 600; }
 
-        .tag-line { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #8bb8ff; text-transform: uppercase; letter-spacing: 3px; font-size: 0.9rem; margin-bottom: 15px; display: block; }
+        .tag-line { font-family: 'Quicksand', sans-serif; font-weight: 800; color: var(--candy-blue); text-transform: uppercase; letter-spacing: 3px; font-size: 0.9rem; margin-bottom: 15px; display: block; }
 
-        /* Weightless UI Cards (No borders, just soft soft shadows) */
-        .float-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-radius: 40px; /* Extremely round and cute */
+        /* Cloud-like Glass Cards */
+        .cloud-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            border-radius: 40px; 
             padding: 50px; 
-            box-shadow: 0 20px 50px rgba(160, 196, 255, 0.15); /* Soft blue shadow */
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            position: relative; 
+            box-shadow: 0 20px 50px rgba(162, 210, 255, 0.15), inset 0 0 20px rgba(255,255,255,0.8);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .float-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(160, 196, 255, 0.25); }
+        .cloud-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(162, 210, 255, 0.25); }
 
         /* Cute Pill Buttons */
         .btn-group { display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center;
             background: #ffffff; color: var(--text-dark);
-            padding: 16px 36px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
-            font-size: 1rem; text-decoration: none; border-radius: 50px;
-            transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.04);
+            border: 2px solid transparent; 
+            padding: 16px 36px; font-family: 'Quicksand', sans-serif; font-weight: 800;
+            font-size: 1.1rem; text-decoration: none; border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
         }
-        .btn:hover { transform: translateY(-4px); box-shadow: 0 15px 25px rgba(0,0,0,0.08); color: #8bb8ff; }
-        .btn-primary { 
-            background: var(--cute-peach); color: #fff; box-shadow: 0 10px 25px rgba(255, 181, 167, 0.4); 
-        }
-        .btn-primary:hover { background: #ff99a8; color: #fff; box-shadow: 0 15px 30px rgba(255, 181, 167, 0.6); }
+        .btn:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 25px rgba(162, 210, 255, 0.3); color: var(--candy-blue); border-color: var(--candy-blue); }
+        .btn-primary { background: var(--candy-pink); color: #fff; box-shadow: 0 10px 20px rgba(255, 154, 158, 0.4); }
+        .btn-primary:hover { background: #ff7e84; color: #fff; border-color: transparent; box-shadow: 0 15px 30px rgba(255, 154, 158, 0.6); }
 
         /* Tags & Grid */
         .tag-container { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-        .badge { background: #f8fafc; color: #64748b; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.8rem; padding: 10px 20px; border-radius: 30px; transition: 0.3s; }
-        .badge:hover { background: var(--cute-blue); color: #fff; }
+        .badge { background: #f1f5f9; color: var(--text-dark); font-family: 'Quicksand', sans-serif; font-weight: 800; font-size: 0.85rem; padding: 8px 16px; border-radius: 20px; transition: 0.3s; border: 2px solid transparent; }
+        .badge:hover { background: #fff; border-color: var(--candy-blue); color: var(--candy-blue); transform: translateY(-2px); }
         
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px; }
         .project-card { padding: 40px; border-radius: 40px; }
         .project-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
         
-        /* Vibrant Minimal Form */
+        /* Vibrant Form */
         .cute-form { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 600px; margin-top: 30px; }
         input, textarea {
-            width: 100%; background: #f8fafc; border: none;
+            width: 100%; background: #f8fafc; border: 2px solid transparent;
             padding: 20px 24px; border-radius: 24px; color: var(--text-dark); font-family: 'Nunito', sans-serif;
             font-size: 1.1rem; transition: all 0.3s ease; outline: none; font-weight: 600;
         }
-        input::placeholder, textarea::placeholder { color: #cbd5e1; font-weight: 600; }
-        input:focus, textarea:focus { background: #ffffff; box-shadow: 0 10px 30px rgba(160, 196, 255, 0.3); transform: translateY(-2px); }
+        input::placeholder, textarea::placeholder { color: #cbd5e1; font-weight: 700; }
+        input:focus, textarea:focus { background: #ffffff; border-color: var(--candy-blue); box-shadow: 0 10px 30px rgba(162, 210, 255, 0.2); transform: translateY(-2px); }
         textarea { min-height: 160px; resize: none; }
         button[type="submit"] { border: none; outline: none; cursor: none; width: 100%; }
 
@@ -113,88 +121,115 @@
             .btn-group { flex-direction: column; }
             .btn { width: 100%; }
             * { cursor: auto !important; }
-            #cursor-dot { display: none; }
-            .float-card { padding: 30px; }
+            #cursor-dot, #cursor-ring { display: none; }
+            .cloud-card { padding: 30px; border-radius: 30px; }
         }
     </style>
 </head>
 <body>
 
+    <div id="cursor-ring"></div>
     <div id="cursor-dot"></div>
 
     <canvas id="webgl-canvas"></canvas>
 
     <main>
         <section id="hero">
-            <div class="float-card gsap-elem interactive" style="max-width: 750px;">
+            <div class="cloud-card gsap-elem interactive" style="max-width: 800px;">
                 <span class="tag-line">Full Stack Developer</span>
                 <h1>Adarsh <span>Sharma</span></h1>
-                <p>Building highly scalable enterprise systems and optimizing complex relational databases with clean, elegant code.</p>
+                <p>Results-driven Full Stack Developer with 2+ years of experience. I architect highly scalable enterprise applications using C#, ASP.NET, and optimized SQL databases.</p>
                 
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; font-weight: 800; color: var(--candy-blue); flex-wrap: wrap;">
+                    <span>📍 Jamshedpur, JH</span>
+                    <span>📞 9110945499</span>
+                    <span>✉️ kumaradarsh483@gmail.com</span>
+                </div>
+
                 <div class="btn-group">
                     <a href="#contact" class="btn btn-primary">Say Hello 👋</a>
-                    <a href="Adarsh_Sharma_Resume.pdf" download class="btn">Download Resume 📄</a>
+                    <a href="Adarsh_Sharma_Resume.pdf" download class="btn">📄 Download Resume</a>
                 </div>
             </div>
         </section>
 
         <section id="experience" style="align-items: flex-end;">
-            <div class="float-card gsap-elem interactive" style="max-width: 700px;">
-                <span class="tag-line">Professional Track</span>
+            <div class="cloud-card gsap-elem interactive" style="max-width: 750px;">
+                <span class="tag-line">Professional Experience</span>
                 <h2>Tata Consultancy Services</h2>
                 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #f1f5f9; padding-bottom: 20px; margin-bottom: 20px;">
-                    <span style="font-weight: 800; font-size: 1.2rem; font-family: 'Plus Jakarta Sans'; color: #0f172a;">Full Stack Engineer</span>
-                    <span style="color: var(--text-muted); font-weight: 700; font-size: 0.95rem;">Feb 2024 – Present</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #e2e8f0; padding-bottom: 20px; margin-bottom: 20px;">
+                    <span style="font-weight: 800; font-size: 1.3rem; font-family: 'Quicksand';">Full Stack Developer</span>
+                    <span style="color: var(--text-muted); font-weight: 800; font-size: 0.95rem;">Feb 2024 – Present</span>
                 </div>
                 
-                <p style="max-width: 100%;">Maintaining the backend infrastructure for 10+ enterprise applications. I design high-speed SOAP and REST APIs to ensure secure data flow across massive business systems.</p>
+                <p style="max-width: 100%;">Taking ownership of 10+ enterprise applications. I design SOAP and REST APIs while delivering reliable deployments through Azure DevOps CI/CD pipelines in Agile/Scrum environments.</p>
                 
-                <div style="background: #ffffff; border-radius: 30px; padding: 30px; margin-top: 30px; display: flex; align-items: center; gap: 24px; box-shadow: 0 10px 30px rgba(255, 181, 167, 0.2);">
-                    <span style="font-size: 4.5rem; font-weight: 800; color: var(--cute-peach); line-height: 1; font-family: 'Plus Jakarta Sans';">57%</span>
-                    <p style="margin: 0; color: var(--text-dark); font-size: 1rem; font-weight: 700;">Reduction in incident tickets achieved through deep SQL optimization and root cause architectural fixes.</p>
+                <div style="background: #ffffff; border-radius: 30px; padding: 30px; margin-top: 30px; display: flex; align-items: center; gap: 24px; box-shadow: 0 10px 30px rgba(255, 154, 158, 0.2); border: 2px solid var(--candy-pink);">
+                    <span style="font-size: 4.5rem; font-weight: 900; color: var(--candy-pink); line-height: 1; font-family: 'Quicksand';">57%</span>
+                    <p style="margin: 0; color: var(--text-dark); font-size: 1rem; font-weight: 700;">Reduction in recurring production incident tickets achieved through root cause analysis and deep SQL/PL-SQL tuning.</p>
                 </div>
             </div>
         </section>
 
-        <section id="projects">
-            <div class="gsap-elem">
-                <span class="tag-line">Selected Works</span>
-                <h2>Deployed Artifacts</h2>
+        <section id="skills">
+            <div class="cloud-card gsap-elem interactive" style="max-width: 800px;">
+                <span class="tag-line">Technical Arsenal</span>
+                <h2>Core Competencies</h2>
                 
-                <div class="grid">
-                    <div class="float-card project-card interactive">
-                        <div style="width: 60px; height: 60px; background: #fff0f3; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 20px;">⚡</div>
-                        <h3>Energy Agent</h3>
-                        <p style="font-size: 1rem;">An AI-integrated smart building system engineered to dynamically monitor and optimize structural energy consumption.</p>
-                        <div class="tag-container"><span class="badge">AI Integration</span><span class="badge">System Arch</span></div>
-                    </div>
-
-                    <div class="float-card project-card interactive">
-                        <div style="width: 60px; height: 60px; background: #e0e7ff; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 20px;">🌐</div>
-                        <h3>Webforms Hub</h3>
-                        <p style="font-size: 1rem;">A highly dynamic ASP.NET application focusing on custom UI components, secure server-side validation, and state management.</p>
-                        <div class="tag-container"><span class="badge">ASP.NET</span><span class="badge">C#</span></div>
-                    </div>
-
-                    <div class="float-card project-card interactive">
-                        <div style="width: 60px; height: 60px; background: #ecfdf5; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 20px;">📊</div>
-                        <h3>BI Dashboards</h3>
-                        <p style="font-size: 1rem;">Data visualization pipelines designed to translate complex relational database metrics into clean, actionable intelligence.</p>
-                        <div class="tag-container"><span class="badge">Power BI</span><span class="badge">SQL Server</span></div>
-                    </div>
+                <p style="margin-bottom: 30px;">Specializing in the .NET ecosystem, robust backend architecture, and translating complex data into business intelligence.</p>
+                
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-blue); color: #fff;">C# / VB.NET</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-blue); color: #fff;">ASP.NET Web Forms</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-blue); color: #fff;">SOAP / REST APIs</span>
+                    
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-pink); color: #fff;">Oracle PL/SQL</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-pink); color: #fff;">MS SQL Server</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: var(--candy-mint); color: var(--text-dark);">Informatica PowerCenter</span>
+                    
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: #fff;">Angular / JavaScript</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: #fff;">Bootstrap / CSS</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: #fff;">Azure DevOps (CI/CD)</span>
+                    <span class="badge" style="font-size: 1rem; padding: 12px 24px; background: #fff;">Agile / Scrum</span>
                 </div>
+            </div>
+        </section>
+
+        <section id="education" style="align-items: flex-end;">
+            <div class="cloud-card gsap-elem interactive" style="max-width: 750px;">
+                <span class="tag-line">Academic & Credentials</span>
+                <h2>Education & Certifications</h2>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-weight: 800; font-size: 1.3rem; font-family: 'Quicksand'; color: var(--text-dark);">B.Tech Mechanical Engineering</span>
+                    <span style="color: var(--candy-blue); font-weight: 800; font-size: 0.95rem;">2019 – 2023</span>
+                </div>
+                <p style="margin-bottom: 30px;">Vinoba Bhave University, Hazaribagh.</p>
+                
+                <a href="https://learn.microsoft.com/en-in/users/adarshsharma-4132/credentials/b9903db41da6544b" target="_blank" style="text-decoration: none; color: inherit;">
+                    <div style="background: #fff; border-radius: 24px; padding: 25px; border-left: 5px solid var(--candy-yellow); box-shadow: 0 10px 25px rgba(252, 246, 189, 0.5); transition: transform 0.3s ease;">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                            <span style="font-size: 1.8rem;">🏆</span>
+                            <h3 style="margin: 0; font-size: 1.2rem;">Microsoft Certified: Power BI Data Analyst Associate</h3>
+                        </div>
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+                            Credential ID: B9903DB41DA6544B<br>
+                            Valid: Dec 2024 – Dec 2026
+                        </p>
+                    </div>
+                </a>
             </div>
         </section>
 
         <section id="contact" style="align-items: center;">
-            <div class="float-card gsap-elem interactive" style="width: 100%; max-width: 700px; display: flex; flex-direction: column; align-items: center; text-align: center;">
-                <span class="tag-line">Open for Opportunities</span>
+            <div class="cloud-card gsap-elem interactive" style="width: 100%; max-width: 700px; display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <span class="tag-line">Initiate Connection</span>
                 <h2 style="margin-bottom: 10px;">Let's Build Together</h2>
                 <p>Looking to construct robust backend architecture or optimize complex databases? Send a message directly to my inbox.</p>
                 
                 <form id="contact-form" class="cute-form" action="https://api.web3forms.com/submit" method="POST">
-                    <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+                    <input type="hidden" name="access_key" value="76cea0de-5b23-4a5f-b0c8-5b247b30604b">
                     
                     <div style="display: flex; gap: 20px; flex-wrap: wrap;">
                         <input type="text" name="name" placeholder="Name / Company" required style="flex: 1; min-width: 200px;">
@@ -203,11 +238,11 @@
                     <textarea name="message" placeholder="Message or Interview Request..." required></textarea>
                     
                     <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 20px;">Send Message 🚀</button>
-                    <div id="form-status" style="margin-top: 10px; font-weight: 800; font-size: 1rem; color: #a0c4ff;"></div>
+                    <div id="form-status" style="margin-top: 15px; font-weight: 800; font-size: 1.1rem; color: var(--candy-blue);"></div>
                 </form>
 
                 <div style="margin-top: 40px;">
-                    <a href="https://linkedin.com/in/adarsh-sharma-001342247" target="_blank" style="color: #8bb8ff; text-decoration: none; font-weight: 800; font-family: 'Plus Jakarta Sans'; font-size: 1.1rem; transition: 0.3s;" onmouseover="this.style.color='#ff99a8'" onmouseout="this.style.color='#8bb8ff'">
+                    <a href="https://linkedin.com/in/adarsh-sharma-001342247" target="_blank" style="color: var(--candy-blue); text-decoration: none; font-weight: 800; font-family: 'Quicksand'; font-size: 1.2rem; transition: 0.3s;" onmouseover="this.style.color='var(--candy-pink)'" onmouseout="this.style.color='var(--candy-blue)'">
                         LinkedIn Profile ↗
                     </a>
                 </div>
@@ -220,86 +255,80 @@
 
         // --- 1. SMOOTH CUSTOM CURSOR ---
         const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
         let mouse = new THREE.Vector2(0, 0);
         let screenMouse = { x: window.innerWidth/2, y: window.innerHeight/2 };
+        let ringPos = { x: window.innerWidth/2, y: window.innerHeight/2 };
         
         document.addEventListener('mousemove', (e) => {
             screenMouse.x = e.clientX;
             screenMouse.y = e.clientY;
-            
             cursorDot.style.left = `${screenMouse.x}px`;
             cursorDot.style.top = `${screenMouse.y}px`;
-
-            // Normalize for Three.js
             mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         });
+
+        function updateCursor() {
+            ringPos.x += (screenMouse.x - ringPos.x) * 0.2;
+            ringPos.y += (screenMouse.y - ringPos.y) * 0.2;
+            cursorRing.style.left = `${ringPos.x}px`;
+            cursorRing.style.top = `${ringPos.y}px`;
+            requestAnimationFrame(updateCursor);
+        }
+        updateCursor();
 
         document.querySelectorAll('a, button, input, textarea, .interactive').forEach(el => {
             el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
             el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
         });
 
-        // --- 2. THREE.JS STUDIO SETUP ---
+        // --- 2. THREE.JS BULLETPROOF WHITE SETUP ---
         const canvas = document.querySelector('#webgl-canvas');
         const scene = new THREE.Scene();
         
-        // PURE WHITE BACKGROUND
-        scene.background = new THREE.Color('#ffffff'); 
-        scene.fog = new THREE.Fog('#ffffff', 15, 40); // White fog to blend edges
+        scene.background = new THREE.Color(0xffffff); 
+        scene.fog = new THREE.Fog(0xffffff, 10, 50); 
 
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setClearColor(0xffffff, 1); 
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // Bright, pure white lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2); // Very bright ambient
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
         scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.position.set(10, 20, 10);
+        scene.add(dirLight);
 
-        // Soft pastel directional lights for reflections
-        const peachLight = new THREE.DirectionalLight(0xffb5a7, 1.5);
-        peachLight.position.set(10, 20, 10);
-        scene.add(peachLight);
-
-        const mintLight = new THREE.DirectionalLight(0x9bf6ff, 1.0);
-        mintLight.position.set(-10, -10, 10);
-        scene.add(mintLight);
-
-        // --- 3. GLOSSY CANDY GEOMETRY ---
-        // MeshPhysicalMaterial makes them look like shiny, highly polished plastic/ceramic
-        const premiumMaterial = new THREE.MeshPhysicalMaterial({
-            color: 0xffffff,
-            metalness: 0.1,
-            roughness: 0.1, // Very smooth
-            clearcoat: 1.0, // Glossy shine
-            clearcoatRoughness: 0.1,
+        // --- 3. HIGHLY ANIMATED CANDY GEOMETRY ---
+        const candyMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, metalness: 0.1, roughness: 0.2, clearcoat: 1.0, clearcoatRoughness: 0.1,
         });
 
-        const shapes = new THREE.Group();
-        scene.add(shapes);
+        const shapesGroup = new THREE.Group();
+        scene.add(shapesGroup);
         const interactiveMeshes = [];
 
-        // Smooth, friendly primitives
         const geometries = [
-            new THREE.IcosahedronGeometry(2, 4), // Smooth Sphere
-            new THREE.TorusGeometry(1.5, 0.6, 32, 64), // Donut
-            new THREE.CapsuleGeometry(1.2, 1.5, 32, 32), // Pill
-            new THREE.CylinderGeometry(1.5, 1.5, 1.5, 32) // Coin
+            new THREE.IcosahedronGeometry(1.5, 2), 
+            new THREE.TorusGeometry(1.2, 0.5, 32, 64), 
+            new THREE.CylinderGeometry(1.2, 1.2, 2, 32), 
+            new THREE.ConeGeometry(1.2, 2, 32) 
         ];
 
-        // Generate floating "candies"
-        for(let i=0; i<25; i++) {
+        const colors = [0xff9a9e, 0xa2d2ff, 0xfcf6bd, 0xb9fbc0];
+
+        for(let i=0; i<30; i++) {
             const geo = geometries[Math.floor(Math.random() * geometries.length)];
-            const mesh = new THREE.Mesh(geo, premiumMaterial.clone());
-            
-            // Bright pastel hex colors
-            const colors = [0xffb5a7, 0x9bf6ff, 0xa0c4ff, 0xfdffb6, 0xcddafd];
+            const mesh = new THREE.Mesh(geo, candyMaterial.clone());
             mesh.material.color.setHex(colors[Math.floor(Math.random() * colors.length)]);
 
             mesh.position.set(
                 (Math.random() - 0.5) * 40,
-                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 40,
                 (Math.random() - 0.5) * 20 - 5
             );
 
@@ -307,42 +336,67 @@
 
             mesh.userData = {
                 baseY: mesh.position.y,
-                bobSpeed: 0.5 + Math.random() * 1.5,
-                rotSpeedX: (Math.random() - 0.5) * 0.02,
-                rotSpeedY: (Math.random() - 0.5) * 0.02,
-                offset: Math.random() * Math.PI * 2
+                baseX: mesh.position.x,
+                bobSpeed: 1 + Math.random() * 2,
+                rotSpeedX: (Math.random() - 0.5) * 0.05,
+                rotSpeedY: (Math.random() - 0.5) * 0.05,
+                offset: Math.random() * Math.PI * 2,
+                orbitRadius: Math.random() * 2,
+                isHovered: false
             };
 
-            shapes.add(mesh);
+            mesh.scale.set(0.001, 0.001, 0.001);
+            gsap.to(mesh.scale, {
+                x: 1, y: 1, z: 1,
+                duration: 1.5, delay: Math.random() * 1,
+                ease: "elastic.out(1, 0.5)"
+            });
+
+            shapesGroup.add(mesh);
             interactiveMeshes.push(mesh);
         }
 
-        // --- 4. CAMERA & SCROLL ANIMATION ---
+        // --- 4. FLOATING BUBBLES ---
+        const bubbleGeo = new THREE.BufferGeometry();
+        const bubbleCount = 200;
+        const bPos = new Float32Array(bubbleCount * 3);
+        const bData = [];
+
+        for(let i = 0; i < bubbleCount * 3; i+=3) {
+            bPos[i] = (Math.random() - 0.5) * 60;     
+            bPos[i+1] = -20 - Math.random() * 20;   
+            bPos[i+2] = (Math.random() - 0.5) * 20 - 10;   
+            bData.push({ speed: 0.05 + Math.random() * 0.05, wobble: Math.random() * Math.PI * 2 });
+        }
+        bubbleGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+        
+        const bubbleMat = new THREE.PointsMaterial({
+            size: 0.5, color: 0xa2d2ff, transparent: true, opacity: 0.6
+        });
+        const bubbles = new THREE.Points(bubbleGeo, bubbleMat);
+        scene.add(bubbles);
+
+        // --- 5. CAMERA & SCROLL ANIMATION ---
         camera.position.set(0, 0, 30);
 
-        // GSAP UI Reveals
         gsap.utils.toArray('.gsap-elem').forEach(elem => {
             gsap.fromTo(elem, 
-                { opacity: 0, y: 50, scale: 0.95 }, 
-                { scrollTrigger: { trigger: elem, start: "top 85%" }, opacity: 1, y: 0, scale: 1, duration: 1, ease: "back.out(1.2)" }
+                { opacity: 0, y: 50, scale: 0.9 }, 
+                { scrollTrigger: { trigger: elem, start: "top 85%" }, opacity: 1, y: 0, scale: 1, duration: 1, ease: "back.out(1.5)" }
             );
         });
 
-        // Camera smoothly glides forward and down as you scroll
         gsap.to(camera.position, {
-            z: 10, y: -5,
-            ease: "none",
+            z: 10, y: -5, ease: "none",
+            scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
+        });
+        
+        gsap.to(shapesGroup.rotation, {
+            y: Math.PI, ease: "none",
             scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
         });
 
-        // Slowly rotate the entire field of shapes as you read
-        gsap.to(shapes.rotation, {
-            y: Math.PI * 0.5,
-            ease: "none",
-            scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
-        });
-
-        // --- 5. RENDER LOOP & PHYSICS ---
+        // --- 6. RENDER LOOP & SQUASH PHYSICS ---
         const clock = new THREE.Clock();
         const raycaster = new THREE.Raycaster();
 
@@ -350,38 +404,59 @@
             requestAnimationFrame(animate);
             const time = clock.getElapsedTime();
 
-            // 1. Idle bouncing and rotating (The "Lively" aspect)
             interactiveMeshes.forEach(mesh => {
-                mesh.position.y = mesh.userData.baseY + Math.sin(time * mesh.userData.bobSpeed + mesh.userData.offset) * 1.5;
-                mesh.rotation.x += mesh.userData.rotSpeedX;
-                mesh.rotation.y += mesh.userData.rotSpeedY;
+                if(!mesh.userData.isHovered) {
+                    mesh.position.y = mesh.userData.baseY + Math.sin(time * mesh.userData.bobSpeed + mesh.userData.offset) * 2;
+                    mesh.position.x = mesh.userData.baseX + Math.cos(time * mesh.userData.bobSpeed + mesh.userData.offset) * mesh.userData.orbitRadius;
+                    mesh.rotation.x += mesh.userData.rotSpeedX;
+                    mesh.rotation.y += mesh.userData.rotSpeedY;
+                }
             });
 
-            // 2. Mouse Interaction (Raycasting)
+            const positions = bubbles.geometry.attributes.position.array;
+            for(let i=0; i<bubbleCount; i++) {
+                const i3 = i*3;
+                positions[i3+1] += bData[i].speed; 
+                positions[i3] += Math.sin(time * 2 + bData[i].wobble) * 0.05; 
+                if(positions[i3+1] > 30) positions[i3+1] = -30;
+            }
+            bubbles.geometry.attributes.position.needsUpdate = true;
+
             raycaster.setFromCamera(mouse, camera);
             const intersects = raycaster.intersectObjects(interactiveMeshes);
 
-            // Make hovered objects pop out playfully
+            interactiveMeshes.forEach(m => { 
+                if(m.userData.isHovered) {
+                    gsap.to(m.scale, { x: 1, y: 1, z: 1, duration: 0.4, ease: "elastic.out(1, 0.3)" });
+                    m.userData.isHovered = false;
+                }
+            });
+
             if (intersects.length > 0) {
-                const hoveredObj = intersects[0].object;
-                gsap.to(hoveredObj.scale, { x: 1.4, y: 1.4, z: 1.4, duration: 0.3, ease: "back.out(2)" });
-                hoveredObj.rotation.x += 0.05;
-                hoveredObj.rotation.y += 0.05;
-            } else {
-                interactiveMeshes.forEach(mesh => {
-                    gsap.to(mesh.scale, { x: 1, y: 1, z: 1, duration: 0.5 });
-                });
+                const obj = intersects[0].object;
+                if(!obj.userData.isHovered) {
+                    obj.userData.isHovered = true;
+                    document.body.classList.add('hovering');
+                    
+                    gsap.to(obj.scale, { 
+                        x: 1.5, y: 0.8, z: 1.5, duration: 0.1, 
+                        onComplete: () => {
+                            gsap.to(obj.scale, { x: 1.2, y: 1.4, z: 1.2, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+                        }
+                    });
+                    
+                    gsap.to(obj.rotation, { x: obj.rotation.x + Math.PI, y: obj.rotation.y + Math.PI, duration: 0.5 });
+                }
             }
 
-            // 3. Smooth Camera Parallax Sway
-            camera.position.x += (mouse.x * 3 - camera.position.x) * 0.05;
+            camera.position.x += (mouse.x * 4 - camera.position.x) * 0.05;
             
             renderer.render(scene, camera);
         }
         
         animate();
 
-        // --- 6. RESPONSIVE & FORM ---
+        // --- 7. RESPONSIVE & FORM ---
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
@@ -408,15 +483,15 @@
                 });
                 if (response.status === 200) {
                     statusDiv.textContent = "Message delivered successfully! ✨";
-                    statusDiv.style.color = "#8bb8ff";
+                    statusDiv.style.color = "var(--candy-blue)";
                     form.reset();
                 } else {
                     statusDiv.textContent = "Delivery failed. Please try again.";
-                    statusDiv.style.color = "#ffb5a7"; 
+                    statusDiv.style.color = "var(--candy-pink)"; 
                 }
             } catch (error) {
                 statusDiv.textContent = "Network error occurred.";
-                statusDiv.style.color = "#ffb5a7";
+                statusDiv.style.color = "var(--candy-pink)";
             } finally {
                 btn.textContent = "Send Message 🚀";
                 setTimeout(() => { statusDiv.textContent = ""; }, 5000);
